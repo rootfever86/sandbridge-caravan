@@ -60,4 +60,18 @@ assert.equal(R.judgeTile([{ t: 0.2, c: 40 }], R.segmentTiles([[0, 1]])[0], lv5).
 assert.equal(R.rootFor(lv5, 57), 51);
 assert.equal(R.noteName(67), '솔4');
 
+// every level: 8 levels, note lengths fit whole blocks, span fits one octave, accurate singing passes every segment
+assert.equal(R.LEVELS.length, 8);
+for (const lv of R.LEVELS) {
+  const offs = lv.segs.flat().map(([o]) => o);
+  assert.ok(Math.max(...offs) - Math.min(...offs) <= 12, `level ${lv.id} span`);
+  for (const seg of lv.segs) {
+    for (const [, d] of seg) assert.ok(Math.abs(d / R.TILE - Math.round(d / R.TILE)) < 1e-9, `level ${lv.id} note length ${d}`);
+    const tiles = R.segmentTiles(seg), samples = [];
+    for (let t = 0; t < R.segmentDuration(seg); t += 1 / 30) samples.push({ t, c: 8 });
+    const results = tiles.map(tile => R.judgeTile(samples, tile, lv));
+    assert.ok(R.segmentOutcome(results).pass && results.every(r => r.q === 'shine'), `level ${lv.id} accurate pass`);
+  }
+}
+
 console.log('rules: all checks passed');
