@@ -1,4 +1,4 @@
-import * as R from './rules.js?v=5';
+import * as R from './rules.js?v=6';
 
 // ---------- setup ----------
 const Q = new URLSearchParams(location.search);
@@ -336,8 +336,9 @@ function openMap() {
   S.mode = 'map'; S.segs = []; S.seg = null; $('hud').hidden = true; $('target').hidden = true; setMsg('');
   $('levels').innerHTML = R.LEVELS.map((lv, i) => {
     const st = save.stars[lv.id] || 0, locked = i > 0 && !save.stars[R.LEVELS[i - 1].id] && !Q.has('all');
-    return `<button data-i="${i}" ${locked ? 'disabled' : ''}><span>${lv.id}. ${lv.name}</span><span class="stars">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
-  }).join('');
+    const right = locked ? '<span class="lock">잠김</span>' : `<span class="stars">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span>`;
+    return `<button data-i="${i}" ${locked ? 'disabled' : ''}><span>${lv.id}. ${lv.name}</span>${right}</button>`;
+  }).join('') + '<p class="small">앞 레벨을 깨면 다음 레벨이 열려요.</p>';
   show('pMap');
 }
 function startCalib() {
