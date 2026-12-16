@@ -1,4 +1,4 @@
-import * as R from './rules.js';
+import * as R from './rules.js?v=4';
 
 // ---------- setup ----------
 const Q = new URLSearchParams(location.search);
@@ -85,7 +85,7 @@ function startLevel(i) {
     return seg;
   });
   S.allResults = [];
-  S.spirit.x = S.segs[0].edge - 14; S.spirit.y = offY(S.segs[0].notes[0][0]) - 20;
+  S.spirit.x = S.segs[0].edge - SW + 2; S.spirit.y = offY(S.segs[0].notes[0][0]) - SH;
   S.cam = S.spirit.x - 50;
   $('hud').hidden = false; $('hudName').textContent = `${lv.id} · ${lv.name}`;
   show(null);
@@ -94,8 +94,8 @@ function startLevel(i) {
 function beginSeg(i) {
   S.segI = i; S.seg = S.segs[i];
   Object.assign(S.seg, { results: [], samples: [], trail: [], next: 0 });
-  S.spirit.x = S.seg.edge - 14; S.spirit.vy = 0;
-  S.spirit.y = offY(S.seg.notes[0][0]) - 20;
+  S.spirit.x = S.seg.edge - SW + 2; S.spirit.vy = 0;
+  S.spirit.y = offY(S.seg.notes[0][0]) - SH;
   updateHud();
   // preview: play the target notes while the mic is not scoring
   S.mode = 'preview'; S.t = 0;
@@ -185,7 +185,7 @@ function update(dt) {
       const r = R.judgeTile(seg.samples, seg.tiles[seg.next], S.lv);
       r.born = performance.now(); seg.results.push(r); seg.next++;
     }
-    S.spirit.x = seg.edge - 14 + Math.max(0, S.t - LAT) * SPEED;
+    S.spirit.x = seg.edge - SW + 2 + Math.max(0, S.t - LAT) * SPEED;
     if (seg.next >= seg.tiles.length) endSeg();
   }
   if (S.mode === 'cross') {
@@ -198,7 +198,7 @@ function update(dt) {
     }
   }
   if (S.mode === 'walk') {
-    const nx = S.segs[S.segI + 1].edge - 14;
+    const nx = S.segs[S.segI + 1].edge - SW + 2;
     S.spirit.x = Math.min(nx, S.spirit.x + 60 * dt);
     if (S.spirit.x >= nx) beginSeg(S.segI + 1);
   }
@@ -212,19 +212,19 @@ function update(dt) {
   }
   // spirit height follows the block under it
   if (S.mode !== 'sink' && S.seg) {
-    const seg = S.seg, fx = S.spirit.x + 8;
+    const seg = S.seg, fx = S.spirit.x + SW / 2;
     let gy;
     if (fx < seg.edge) gy = offY(seg.notes[0][0]);
     else if (fx >= seg.end) gy = offY(seg.notes.at(-1)[0]);
     else {
       const i = Math.floor((fx - seg.edge) / TPX), r = seg.results[i];
-      gy = r && r.q !== 'fall' ? offY(seg.tiles[i].off) : S.spirit.y + 20 + (r ? 3 : 0);
+      gy = r && r.q !== 'fall' ? offY(seg.tiles[i].off) : S.spirit.y + SH + (r ? 3 : 0);
     }
     if (S.mode === 'walk') {
       const ns = S.segs[S.segI + 1];
       gy = fx < seg.end + PLAT ? offY(seg.notes.at(-1)[0]) : offY(ns.notes[0][0]);
     }
-    S.spirit.y += (gy - 20 - S.spirit.y) * Math.min(1, dt * 12);
+    S.spirit.y += (gy - SH - S.spirit.y) * Math.min(1, dt * 12);
   }
   S.cam += (S.spirit.x - 56 - S.cam) * Math.min(1, dt * 4);
 }
@@ -239,8 +239,28 @@ const sky = document.createElement('canvas'); sky.width = W; sky.height = H;
   for (let i = 0; i < 60; i++) f(rnd() * W | 0, 24 + rnd() * 110 | 0, 1, 1, rnd() < 0.2 ? P.moon : P.star);
   for (let y = -13; y <= 13; y++) for (let x = -13; x <= 13; x++) { const d = x * x + y * y; if (d <= 169) f(140 + x, 52 + y, 1, 1, d > 130 ? '#d9cc9f' : P.moon); }
 })();
-const SPR = ['...aa...', '..abba..', '.abbbba.', 'abbbbbba', 'abkbbkba', 'abbbbbba', 'abbwwbba', '.abbbba.', '..abba..', '...aa...'];
-const SCOL = { a: P.sp1, b: P.sp0, k: P.ink, w: '#ffffff' };
+// Player character: the factory mascot (star on the chimney, sawtooth roof, face), drawn at 2 px per cell.
+const SPR = [
+  '...y..............',
+  '..yyy.............',
+  'yyyyyyy...........',
+  '.yyyyy............',
+  '..yyy.............',
+  '.yy.yy............',
+  '.y...y............',
+  '..bbb...b...b...b.',
+  '..bbb..bb..bb..bb.',
+  '..bbb.bbb.bbb.bbb.',
+  '..bbbbbbbbbbbbbbb.',
+  '..bbbbbbbbbbbbbbb.',
+  '..bbbwkbbbbbwkbbb.',
+  '..bbbwkbbbbbwkbbb.',
+  '..bbbbbbbbbbbbbbb.',
+  '..bbbbbbbwwwwbbbb.',
+  '..bbbbbbbbbbbbbbb.',
+  '.bbbbbbbbbbbbbbbbb'];
+const SCOL = { y: '#f7bd2e', b: '#1f4aa8', k: P.ink, w: '#ffffff' };
+const SW = SPR[0].length * 2, SH = SPR.length * 2, HEAD = 7; // rows above HEAD are the star
 
 function draw(now) {
   g.drawImage(sky, 0, 0);
@@ -248,7 +268,7 @@ function draw(now) {
   for (const [base, amp, fq, col, ph, par] of [[150, 7, 0.035, '#3a3070', 1, 0.15], [168, 5, 0.05, '#5a4580', 3, 0.3]])
     for (let x = 0; x < W; x++) { const wx = x + cam * par, h = base + Math.sin(wx * fq + ph) * amp + Math.sin(wx * fq * 2.3) * amp * 0.4; px(x, h, 1, H - h, col); }
 
-  if (S.mode === 'title' || S.mode === 'calib' || S.mode === 'map' || !S.segs.length) { drawSpiritAt(82, S.mode === 'calib' && S.lastMidi != null ? 200 - (S.lastMidi - 57) * 4 : 200 + Math.sin(now / 400) * 2, now); return; }
+  if (S.mode === 'title' || S.mode === 'calib' || S.mode === 'map' || !S.segs.length) { drawSpiritAt((W - SW) / 2, S.mode === 'calib' && S.lastMidi != null ? 190 - (S.lastMidi - 57) * 4 : 190 + Math.sin(now / 400) * 2, now); return; }
 
   for (let k = 0; k < S.segs.length; k++) {
     const seg = S.segs[k], X = v => v - cam;
@@ -295,7 +315,7 @@ function draw(now) {
   }
   // live sand column in front of the spirit while singing
   if (S.mode === 'sing' && S.lastMidi != null) {
-    const x = Math.round(S.spirit.x - cam + 18), y = midiY(S.lastMidi);
+    const x = Math.round(S.spirit.x - cam + SW + 2), y = midiY(S.lastMidi);
     for (let yy = y; yy < H; yy += 2) px(x + ((yy >> 1) % 2), yy, 2, 2, yy - y < 4 ? P.hi : P.sand0);
   }
   drawSpiritAt(S.spirit.x - cam, S.spirit.y, now);
@@ -303,9 +323,12 @@ function draw(now) {
 function spark(x, y) { px(x, y - 3, 1, 7, P.hi); px(x - 3, y, 7, 1, P.hi); px(x, y, 1, 1, '#ffffff'); }
 function drawSpiritAt(x, y, now) {
   const bob = S.mode === 'sing' || S.mode === 'cross' || S.mode === 'walk' ? Math.abs(Math.sin(now / 120)) * -2 : Math.sin(now / 400) * 1.5;
-  const seg = S.seg, i = seg ? Math.floor((S.spirit.x + 8 - seg.edge) / TPX) : -1, r = seg && seg.results[i];
+  const seg = S.seg, i = seg ? Math.floor((S.spirit.x + SW / 2 - seg.edge) / TPX) : -1, r = seg && seg.results[i];
   const tilt = S.mode === 'sing' && r && R.isBad(r) ? Math.round(Math.sin(now / 60) * 1.5) : 0;
-  SPR.forEach((row, j) => [...row].forEach((ch, k) => { const col = SCOL[ch]; if (col) px(x + k * 2 + (j < 5 ? tilt : 0), y + j * 2 + bob, 2, 2, col); }));
+  const cell = (ch, j, k, dx, dy, col) => px(x + k * 2 + (j < HEAD ? tilt : 0) + dx, y + j * 2 + bob + dy, 2, 2, col);
+  // pale 1 px outline so the dark-blue body reads against the night sky
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) SPR.forEach((row, j) => [...row].forEach((ch, k) => { if (SCOL[ch]) cell(ch, j, k, dx, dy, '#dfe7ff'); }));
+  SPR.forEach((row, j) => [...row].forEach((ch, k) => { const col = SCOL[ch]; if (col) cell(ch, j, k, 0, 0, col); }));
 }
 
 // ---------- screens & input ----------
