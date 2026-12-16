@@ -1,4 +1,4 @@
-import * as R from './rules.js?v=4';
+import * as R from './rules.js?v=5';
 
 // ---------- setup ----------
 const Q = new URLSearchParams(location.search);
