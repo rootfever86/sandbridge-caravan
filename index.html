@@ -22,6 +22,8 @@
   .panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1em;padding:8% 9%;
     text-align:center;background:rgba(5,8,28,.78)}
   .panel[hidden],.hud[hidden],.target[hidden]{display:none}
+  /* title: text at the bottom, mascot visible in the clear top area */
+  #pTitle{justify-content:flex-end;padding-bottom:10%;background:linear-gradient(rgba(5,8,28,0) 0 30%,rgba(5,8,28,.82) 48%)}
   h1{margin:0;font-size:clamp(26px,4.6vh,44px);color:var(--sand);letter-spacing:.02em;text-shadow:0 3px 0 #6b4a2a}
   h2{margin:0;font-size:clamp(20px,3.4vh,32px);color:var(--sand)}
   p{margin:0;word-break:keep-all;line-height:1.55;font-size:clamp(14px,2vh,18px)}
@@ -90,6 +92,6 @@
     <button class="ghost" id="bResMap">지도로</button>
   </section>
 </div>
-<script type="module" src="game.js?v=7"></script>
+<script type="module" src="game.js?v=8"></script>
 </body>
 </html>
