@@ -1,4 +1,4 @@
-import * as R from './rules.js?v=8';
+import * as R from './rules.js?v=9';
 
 // ---------- setup ----------
 const Q = new URLSearchParams(location.search);
@@ -268,7 +268,7 @@ function draw(now) {
   for (const [base, amp, fq, col, ph, par] of [[150, 7, 0.035, '#3a3070', 1, 0.15], [168, 5, 0.05, '#5a4580', 3, 0.3]])
     for (let x = 0; x < W; x++) { const wx = x + cam * par, h = base + Math.sin(wx * fq + ph) * amp + Math.sin(wx * fq * 2.3) * amp * 0.4; px(x, h, 1, H - h, col); }
 
-  if (S.mode === 'title' || S.mode === 'calib' || S.mode === 'map' || !S.segs.length) { drawSpiritAt((W - SW) / 2, S.mode === 'calib' && S.lastMidi != null ? 190 - (S.lastMidi - 57) * 4 : (S.mode === 'title' ? 62 : 190) + Math.sin(now / 400) * 2, now); return; }
+  if (S.mode === 'title' || S.mode === 'calib' || S.mode === 'map' || !S.segs.length) { drawSpiritAt((W - SW) / 2, S.mode === 'calib' && S.lastMidi != null ? Math.max(8, Math.min(130, 80 - (S.lastMidi - 57) * 2.5)) : (S.mode === 'title' ? 62 : S.mode === 'calib' ? 80 : 190) + Math.sin(now / 400) * 2, now); return; }
 
   for (let k = 0; k < S.segs.length; k++) {
     const seg = S.segs[k], X = v => v - cam;
